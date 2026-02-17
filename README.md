@@ -45,3 +45,20 @@ The following is used to esimate the conditional probability tables (CPTs):
 P(Xi = x | πi = u) = count(Xi = x AND πi = u) / count(πi = u)
 
 I also used 'pgmpy' to compute CPTs and inference. It is a Python library used for probabilistic models, calculating P(winner | E). See the [pgmpy BayesianNetwork documentation](https://pgmpy.org/models/bayesiannetwork.html?utm_source=chatgpt.com)
+
+```python
+training_data, testing_data = train_test_split(df1, test_size = .2, random_state = 50)
+target = 'winner'
+predictors = ['inctot', 'year', 'avrg_age', 'educ_attain_3.0_freq', 'ctz_stat_1_freq', 'empstat_1.0_freq']
+
+for c in predictors:
+    training_data[c] = training_data[c].astype(str).str.strip().astype("category")
+    testing_data[c] = testing_data[c].astype(str).str.strip().astype("category")
+
+training_data[target] = training_data[target].astype(float).astype(int).astype("category")
+testing_data[target]  = testing_data[target].astype(float).astype(int).astype("category")
+
+edges = [(p, target) for p in predictors]
+model1 = DiscreteBayesianNetwork(edges)
+
+model1.fit(training_data[[target] + predictors], estimator = MaximumLikelihoodEstimator)
