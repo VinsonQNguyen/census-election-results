@@ -88,3 +88,22 @@ test_eval["predict_pos"] = test_eval.apply(predict_positive, axis=1)
 test_eval["predicted_winner"] = (test_eval["predict_pos"] >= .50).astype(float)
 ```
 After we have trained our bayesian network, we do inference using pgmpy's VariableElimination that answers queries like P(winner | evidence). We label the republican party as the "positive" party, or 1 = Republican. The custom function, predict_positive, does inference row by row of our testing dataset. We create two new columns, "predict_pos" and "predicted_winner". "predict_pos" is the estimated probability the winner is our positive class, Republican. Predicted winner is that probability converted to a predicted label, 0 or 1. If P(Republican | evidence) >= .50, then we predict Republican (1), else Democrat (0).
+
+We achieve an accuracy of 67.07% on the testing data set, which is a lot better than the baseline accuracy we see below when we just taking the majority winning political party in the training set and apply it to the testing set (achieves an accuracy of around 50.60%).
+```python
+majority_winner = int(training_data['winner'].astype(float).mean() >= .50)
+if majority_winner == 0:
+    print("0 / Democrat")
+elif majority_winner == 1:
+    print("1 / Republican")
+
+baseline_accuracy = (testing_data['winner'].astype(int) == majority_winner).mean()
+print("Baseline Accuracy is:", baseline_accuracy)
+```
+In short, we do a lot better than our baseline model.
+We see that the baseline model performs around 50%, meaning that data is fairly balanced.
+
+## Potential Improvements
+The first potential improvement is how I utilized year as a feature in this Bayseian Model. Because I incorporated year into the training and testing split, there can be some leakage across time periods. In the future, I can create time-series data and split up the data on earlier and later years. Year can be highly informative of trends happening that year and forces the model to learn trends that will not generalize to other years.
+
+Although logistic loss isn't super interpretive, especially in this scenario, I used it as a loss function while I was developing this model. I saw when I binned the continuous variables into 4/5 bins, logistic loss would blow up. I suspect the model would predict very confident probabilites in one direction or the other, and log loss penalizes this very heavily. So outside of using fewer bins, which causes some loss of information, I could use fewer predictors for winners or use smoothing to prevent loss from "blowing up".
