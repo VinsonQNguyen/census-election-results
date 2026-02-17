@@ -37,6 +37,9 @@ These are the following direct edges:
 - inctot -> winner
 - avrg_age -> winner
 
+Linked below is the directed acyclic graph created:
+![DAG](my_dag.png)
+
 Predictions are done by computing: P(winner | E), where E is the observed feature values.
 I used maximum likelihood estimation for the CPT entires. Let X_i be a variable in the network and let pi_i be its parent variables. The following is the Bayesian network factorization: 
 P(X1, ..., Xn) = ∏_{i=1..n} P(Xi | πi)
