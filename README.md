@@ -46,6 +46,8 @@ P(Xi = x | πi = u) = count(Xi = x AND πi = u) / count(πi = u)
 
 I also used 'pgmpy' to compute CPTs and inference. It is a Python library used for probabilistic models, calculating P(winner | E). See the [pgmpy BayesianNetwork documentation](https://pgmpy.org/models/bayesiannetwork.html?utm_source=chatgpt.com)
 
+## Training Model
+
 ```python
 training_data, testing_data = train_test_split(df1, test_size = .2, random_state = 50)
 target = 'winner'
@@ -62,3 +64,27 @@ edges = [(p, target) for p in predictors]
 model1 = DiscreteBayesianNetwork(edges)
 
 model1.fit(training_data[[target] + predictors], estimator = MaximumLikelihoodEstimator)
+```
+Above is a code snippet of how I trained the model. Using sklearn's train_test_split function, I used an 80/20 split to split the data for training and testing, respectively. 
+The feature "winner" is the feature we are trying to predict. The predictors is an array of features that we are using to predict "winner". 
+Predictors are converted to categorical (discrete) values that so CPTs can be calculated.
+I defined the model as a DiscreteBaysesianNetwork from pgmpy and then we "train" by fitting the training data to the model.
+
+## Conclusion/Results
+```python
+inference = VariableElimination(model1)
+winner_states = model1.get_cpds(target).state_names[target]
+print("Winner states:", winner_states)
+positive_label = max(winner_states) # republican
+print(positive_label)
+# P(winner = positive label | evidence)
+def predict_positive(row):
+    evidence = {p: row[p] for p in predictors}
+    q = inference.query([target], evidence = evidence)
+    states = q.state_names[target]
+    return float(q.values[states.index(positive_label)])
+test_eval = testing_data[[target] + predictors]
+test_eval["predict_pos"] = test_eval.apply(predict_positive, axis=1)
+test_eval["predicted_winner"] = (test_eval["predict_pos"] >= .50).astype(float)
+```
+After we have trained our bayesian network, we do inference using pgmpy's VariableElimination that answers queries like P(winner | evidence). We label the republican party as the "positive" party, or 1 = Republican. The custom function, predict_positive, does inference row by row of our testing dataset. We create two new columns, "predict_pos" and "predicted_winner". "predict_pos" is the estimated probability the winner is our positive class, Republican. Predicted winner is that probability converted to a predicted label, 0 or 1. If P(Republican | evidence) >= .50, then we predict Republican (1), else Democrat (0).
