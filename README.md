@@ -37,11 +37,11 @@ These are the following direct edges:
 - inctot -> winner
 - avrg_age -> winner
 
-Predictions are done by computing: \(P(\text{winner} \mid \text{evidence})\), where E is the observed feature values.
+Predictions are done by computing: P(winner | E), where E is the observed feature values.
 I used maximum likelihood estimation for the CPT entires. Let X_i be a variable in the network and let pi_i be its parent variables. The following is the Bayesian network factorization: 
 P(X1, ..., Xn) = ∏_{i=1..n} P(Xi | πi)
 
 The following is used to esimate the conditional probability tables (CPTs):
-P̂(Xi = x | πi = u) = count(Xi = x AND πi = u) / count(πi = u)
+P(Xi = x | πi = u) = count(Xi = x AND πi = u) / count(πi = u)
 
-I also used 'pgmpy' to compute CPTs and inference. It is a Python library used for probabilistic models, calculating \(P(\text{winner} \mid \text{evidence})\). See the [pgmpy BayesianNetwork documentation](https://pgmpy.org/models/bayesiannetwork.html?utm_source=chatgpt.com)
+I also used 'pgmpy' to compute CPTs and inference. It is a Python library used for probabilistic models, calculating P(winner | E). See the [pgmpy BayesianNetwork documentation](https://pgmpy.org/models/bayesiannetwork.html?utm_source=chatgpt.com)
