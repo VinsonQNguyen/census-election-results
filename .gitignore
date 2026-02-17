@@ -1,0 +1,40 @@
+
+# Python envs
+py311/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+# virtual envs
+py311/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+
+# virtual envs
+py311/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+
+# virtual envs
+py311/
+.venv/
+venv/
+
+
+py311/
+.venv/
+venv/
+
