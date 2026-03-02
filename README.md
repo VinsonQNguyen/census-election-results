@@ -64,6 +64,6 @@ accuracy = (decoded_df["pred_winner"] == decoded_df["winner"]).mean()
 majority = int(decoded_df["winner"].mean() >= 0.5)   
 baseline_accuracy = (decoded_df["winner"] == majority).mean()
 ```
-I observed that the accuracy of the HMM was 57.13% and the baseline accuracy was 51.14. We see a meaningful improvement of around 6 percent!
+I observed that the accuracy of the HMM was 57.13% and the baseline accuracy was 51.14%. We see a meaningful improvement of around 6 percent!
 The hidden markov model captures temporal dependence across election years. My previous Bayesian Network assumes that each election year per county was independent of each other, even though in reality we know that this is not the case. HMM introduces a hidden state Z and a transition matrix A, which models how a county being more blue or red changes from one election cycle to the next.
 There are somme additional assumptions that we need for a model such as HMM. The first is that the next hidden state only depends on the current hidden state (Markov assumption). Another is conditional independence of observations given the hidden state. The BN does not require these assumptions.
