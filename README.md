@@ -110,3 +110,9 @@ We see that the baseline model performs around 50%, meaning that data is fairly 
 The first potential improvement is how I utilized year as a feature in this Bayseian Model. Because I incorporated year into the training and testing split, there can be some leakage across time periods. In the future, I can create time-series data and split up the data on earlier and later years. Year can be highly informative of trends happening that year and forces the model to learn trends that will not generalize to other years.
 
 Although logistic loss isn't super interpretive, especially in this scenario, I used it as a loss function while I was developing this model. I saw when I binned the continuous variables into 4/5 bins, logistic loss would blow up. I suspect the model would predict very confident probabilites in one direction or the other, and log loss penalizes this very heavily. So outside of using fewer bins, which causes some loss of information, I could use fewer predictors for winners or use smoothing to prevent loss from "blowing up".
+
+## Latent Variable
+The latent variable here is the county's unerlying poltiical affiliation/leaning. There is no column in the Kaggle dataset that direclty says how conservative or liberal a certain county is. Let's call this variable Z. Z helps explain how some of these features in our BN such as inctot, educ_attain_3.0_freq, and empstat_1.0_freq have consistent patterns when they are paired with winner. For example, a more democratic-leaning county will likely show higher educational attainment and a different citizen composition than a more Republican leaning one. In my BN, Z would act as a hidden node that directly influences most predictors, specifically educ_attain_3.0_Freq, inctot, empstat_1.0_freq, and ctz_stat_1_freq. We can infer Z probabilistically from the observed feature values.
+
+## Temporal Data Construction
+I cancelled the o
