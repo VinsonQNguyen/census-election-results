@@ -3,7 +3,7 @@ CSE150A Project
 
 ## Motivation and Problem Statement
 2000, 2004, 2008, 2012, and 2016 -- these years should sound familiar, as they are all presidential election years. Every 4 years, when the election comes around again, we ask the same age old question: "Who did you vote for?" There are demographic and socioeconomic factors that influence what candidate party is chosen at a county-level. These features include: age, income, citizenship composition, education, and related county characteristics are all associated with which party wins in a county. This project aims to learn the dependency structure among many different variables and tries to make predictions about county-level winners. 
-Uncertainty modeling is important because ddemographic and socioeconomic variables can't predict election outcomes in a perfect way. If 2 different counties showcase similar incomes, education levels, and other census-type data, they could still vote for different political parties. There are many unobserved influences, noisy data, and real-world context that goes into an intricate task such as this. A probablistic model like a Baesian network is helpful in this case because the results are interpretable and expresses uncertainty through probabilities. BNs express how confident it is in a county outcome and how likely different outcomes are under different observed conditions.
+Uncertainty modeling is important because demographic and socioeconomic variables can't predict election outcomes in a perfect way. If 2 different counties showcase similar incomes, education levels, and other census-type data, they could still vote for different political parties. There are many unobserved influences, noisy data, and real-world context that goes into an intricate task such as this. A probablistic model like a Baesian network is helpful in this case because the results are interpretable and expresses uncertainty through probabilities. BNs express how confident it is in a county outcome and how likely different outcomes are under different observed conditions.
 Non probablistic approaches have rigid predictions and don't describe how certain or uncertain a prediction is. We also aren't able to see how certain features support predictions and the conditional dependencies variables can have. Bayesian networks give a more interpretable framework under uncertainty and doesn't force a binary answer. 
 
 ## PEAS/Agent Analysis
@@ -51,7 +51,7 @@ In this project, we will be deploying a Bayesian Network. We used accuracy as th
 
 Specifically, the model is a discrete Bayesian Network, which we will use to represent the joint distribution ofa  set of county-level variables using a directed acyclic graph (DAG). Each node corresponds to a feature in the dataset. Each directed edge encodes a conditional dependence between two variables. Below linked is an example diagram of a discrete BN network
 
-![Example Bayesian Network]('bn_diagram.png')
+![Example Bayesian Network](bn_diagram.png)
 
 Predictions are done by computing: P(winner | E), where E is the observed feature values.
 I used maximum likelihood estimation for the CPT entires. Let X_i be a variable in the network and let pi_i be its parent variables. The following is the Bayesian network factorization: 
