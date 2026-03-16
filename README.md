@@ -253,4 +253,19 @@ Our strongest overall model was the Discrete Bayesian Network using Bayesian par
 Our results show that county-level election outcomes are not random, and there are variables that contain predictive signals. However, the improved but moderate accuracy shows that election outcomes are influenced by factors beyond what Census variables alone. 
 This is why a probabilistic approach is valuable. A Bayesian Network attaches a probability to each outcome and lets us see "borderline" counties. This is important because in problems such as elections, it is better to have more than just a simple yes/no prediction. A probabilistic approach struggles when CPTs are very sparse, relationships change over time, and true relationships are much more complex than what a Bayesian Network can model. 
 
+## Citations and AI Disclosure
+Libaries
+- pandas
+- numpy
+- scikit-learn
+- pgmpy
+- matplotlib
 
+External Resources
+- Kaggle
+- [US Census and Election Results (2000-2020)](https://www.kaggle.com/datasets/minhbtnguyen/us-census-for-election-predictions-20002020)
+- pgmpy documentation
+- Lecture slides
+
+Generative AI
+- ChatGPT (OpenAI) for debugging and concept clarification (Bayesian networks, HMMs, etc.)
