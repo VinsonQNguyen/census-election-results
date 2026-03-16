@@ -51,7 +51,7 @@ In this project, we will be deploying a Bayesian Network. We used accuracy as th
 
 Specifically, the model is a discrete Bayesian Network, which we will use to represent the joint distribution ofa  set of county-level variables using a directed acyclic graph (DAG). Each node corresponds to a feature in the dataset. Each directed edge encodes a conditional dependence between two variables. Below linked is an example diagram of a discrete BN network
 
-![Example Bayesian Network]('bn_diagran.png')
+![Example Bayesian Network]('bn_diagram.png')
 
 Predictions are done by computing: P(winner | E), where E is the observed feature values.
 I used maximum likelihood estimation for the CPT entires. Let X_i be a variable in the network and let pi_i be its parent variables. The following is the Bayesian network factorization: 
