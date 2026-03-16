@@ -48,3 +48,25 @@ for feature in cont_variables:
 
 ## Model Choice & Methodology
 In this project, we will be deploying a Bayesian Network. We used accuracy as the evaluation metrtic for both of our models so we could compare them. Between the Hidden Markov Model and the Bayesian Network previous implemented, we see that the accuracy of the BN was higher than the HMM (67.1% vs. 57.1%).
+
+Specifically, the model is a discrete Bayesian Network, which we will use to represent the joint distribution ofa  set of county-level variables using a directed acyclic graph (DAG). Each node corresponds to a feature in the dataset. Each directed edge encodes a conditional dependence between two variables.
+
+Predictions are done by computing: P(winner | E), where E is the observed feature values.
+I used maximum likelihood estimation for the CPT entires. Let X_i be a variable in the network and let pi_i be its parent variables. The following is the Bayesian network factorization: 
+P(X1, ..., Xn) = ∏_{i=1..n} P(Xi | πi)
+
+The following is used to esimate the conditional probability tables (CPTs):
+P(Xi = x | πi = u) = count(Xi = x AND πi = u) / count(πi = u)
+
+I also used 'pgmpy' to compute CPTs and inference. It is a Python library used for probabilistic models, calculating P(winner | E). See the [pgmpy BayesianNetwork documentation](https://pgmpy.org/models/bayesiannetwork.html?utm_source=chatgpt.com)
+
+### Model Improvements
+Predicting election outcomes at a county-level is a intricate task that a model with only a handful of features will be able to fully emulate. Election outcomes depend on more than just census features (political history, religion, media, modern trends, local issues, etc.). 
+
+Many of the variables were discretized for the purposes of the Bayesian Network. Although this process makes the model less computationally expensive and interpretable, it simplifies features such as income and age. We can do feature-specific bins, where we choose the number of bins separately for each feature. Previously, we chose a bin count of 3 for all features.
+
+We manually chose the features that would go into this model from the 40+ different features from the original Kaggle dataset. We did this through domain knowledge and tried to pick features that would reduce redundancy. However, different feature and edge choices could lead to different conclusions. The final network is partly shaped by our own modeling decisions rather than all of the data. A better, more robust version of this project could be to compare many feature subsets to test the best features. 
+Like previously mentioned, many census variables measure similar ideas. Instead of manually getting rid of features we saw as redundant, we can actually test this be checking correlations or mutual information between candidate features. 
+
+We are using one Bayesian Network across multiple election years. We are assuming the same dependency structure across all years (2000-2020). However, the relationship between census features and county winners may not be constant throughout time. We could separate our model into different years. This would allow the structure and probabilities to adapt to each year’s political context.
+
