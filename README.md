@@ -143,7 +143,7 @@ winner_states = model1.get_cpds(target).state_names[target]
 ```
 
 We will also look at Bayesian parameter estimation in pgmpy instead of using MLE. We will see if accuracy and or log loss improves with this over MLE.
-The estimator adds a prior, which smooths learned CPTs to avoid overly extreme estimates. The prior_type, "BDeu", is the specific prior we are using, Bayesian Dirichlet. This spreads the prior mass uniformly across the states of the CPTs. Finally, equivalent_sample_size controls how strong the prior is. A larger alue means stronger smoothing, while a smaller value means the model stays closer to empirical counts. 
+The estimator adds a prior, which smooths learned CPTs to avoid overly extreme estimates. The prior_type, "BDeu", is the specific prior we are using, Bayesian Dirichlet. This spreads the prior mass uniformly across the states of the CPTs. Finally, equivalent_sample_size controls how strong the prior is. A larger value means stronger smoothing, while a smaller value means the model stays closer to empirical counts. 
 See the [pgmpy Bayesian Estimator documentation](https://pgmpy.org/param_estimator/bayesian_est.html?utm_source=chatgpt.com)
 ```python
 edges = [(p, target) for p in predictors]
@@ -204,4 +204,39 @@ ci_results = pd.DataFrame(rows)
 ![DAG](my_dag.png)
   
 - Parameter Estimation: In this project, we will be looking at two different wants to learn CPTs, MLE counts and Bayesian estimation.
+
+## Results and Conclusion 
+The two main quantitative measures we looked at were accuracy and logistic loss.
+The following is the results for our first Discrete Bayesian Network using MLE.
+
+We achieve an accuracy of 67.07% on the testing data set, which is a lot better than the baseline accuracy we see below when we just taking the majority winning political party in the training set and apply it to the testing set (achieves an accuracy of around 50.60%).
+```python
+majority_winner = int(training_data['winner'].astype(float).mean() >= .50)
+if majority_winner == 0:
+    print("0 / Democrat")
+elif majority_winner == 1:
+    print("1 / Republican")
+
+baseline_accuracy = (testing_data['winner'].astype(int) == majority_winner).mean()
+print("Baseline Accuracy is:", baseline_accuracy)
+```
+In short, we do a lot better than our baseline model.
+We see that the baseline model performs around 50%, meaning that data is fairly balanced.
+
+We use the same code snippet above to test the performance of the second Discrete Bayesian Network, but instead using Bayesian estimation. Surprisingly, we get the exact same accuracy, of 67.07%
+
+However, when looking at log loss, we see the models perform differently.
+```python
+true = (test_eval["winner"] == positive_label).astype(int).to_numpy()
+predicted = test_eval["predict_pos"].to_numpy()
+ll = log_loss(true, predicted)
+ll
+```
+The log loss of the first model was 4.17, while the log loss of the second model was 1.05.
+Why is this? Accuracy only looks at the final predicted class. However, the confidence of each outcome can differ greatly.
+For example: if Model 1 had given a probability of .51 while Model 2 had given a probability of .99, these both would have been classified as a positive class (Republican). Model 2, however, is clearly more confident in its prediction. 
+Log loss punishes a model when it assigns low probabilities to the true label, and it punishes overconfidence in wrong answers.
+In short, the first model was likely making overconfident mistakes, which can happen when CPTs are learned from MLEs with sparse/limited data.
+
+
 
