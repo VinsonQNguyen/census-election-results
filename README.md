@@ -243,12 +243,14 @@ When trying out different number of bins for each features, we failed to get any
 We mentioned above that we are trying to capture multiple election years into one network, simplifying the dependency strucuture across all years. We could fit separate models for different election years in the future.
 We can also look into different models such as gradient boosting or random forests to see if these perform better along numerous metrics. 
 
-Overall, Bayesian networks perform well by improving over the baseline, but still has clear limitations in its predictive accuracy. The demographic and socioeconomic variables in the dataset capture a useful predictive signal, but it doesn't tell the full story.
+Overall, Bayesian networks perform well by improving over the baseline, but still have clear limitations in its predictive accuracy. The demographic and socioeconomic variables in the dataset capture a useful predictive signal, but it doesn't tell the full story.
 
-Comparing to the Hidden Markov Model we deployed in the previous milestone, we see that both our Bayesian Networks do significantly better (67.07% vs. 57.1%). HMMs seem to be the wrong shape of model for this dataset. HMMs work better when your data is a true sequence over time with underlying hidden states that evolve from one step to the next. HMM assumes a present hidden state depends only on the previous, but county voting behavior in reality doesn't work like this. 
+Comparing to the Hidden Markov Model we deployed in the previous milestone, we see that both our Bayesian Networks do significantly better (67.07% vs. 57.1%). HMMs seem to be the wrong shape of model for this dataset. HMMs work better when your data is a true sequence over time with underlying hidden states that evolve from one step to the next. A HMM assumes a present hidden state depends only on the previous, but county voting behavior in reality doesn't work like this. 
 
 ### Best Model + Implications
+Our strongest overall model was the Discrete Bayesian Network using Bayesian parameter estimation. This model tied for the highest accuracy, 67.07%, while also achieving a much lower log loss of 1.05 compared with 4.17 for the MLE-based Bayesian network. The Bayesian-estimated model produced stronger and better-calibrated probability estimates. Conceptually, a Bayesian network works well to model dependencies among variables rather than treating all features as independent. Adding on Bayesian estimation also improves the stability of the learned CPTs by smoothing sparse counts. This especially helps with our discretization, which easily produces low-count CPT entries that would create overconfident mistakes in MLE, leading to lower log loss.
 
-
+Our results show that county-level election outcomes are not random, and there are variables that contain predictive signals. However, the improved but moderate accuracy shows that election outcomes are influenced by factors beyond what Census variables alone. 
+This is why a probabilistic approach is valuable. A Bayesian Network attaches a probability to each outcome and lets us see "borderline" counties. This is important because in problems such as elections, it is better to have more than just a simple yes/no prediction. A probabilistic approach struggles when CPTs are very sparse, relationships change over time, and true relationships are much more complex than what a Bayesian Network can model. 
 
 
