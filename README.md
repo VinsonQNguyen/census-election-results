@@ -53,14 +53,29 @@ Specifically, the model is a discrete Bayesian Network, which we will use to rep
 
 ![Example Bayesian Network](bn_diagram.png)
 
+For example: The feature/node Grade has parents Intelligence and Difficulty. Simply put, Grade in this model is a feature that is affected by Intelligence and Difficulty (course difficulty).
+
 Predictions are done by computing: P(winner | E), where E is the observed feature values.
 I used maximum likelihood estimation for the CPT entires. Let X_i be a variable in the network and let pi_i be its parent variables. The following is the Bayesian network factorization: 
 P(X1, ..., Xn) = ∏_{i=1..n} P(Xi | πi)
+
+We do CPT estimation in Bayesian networks using maximum likelihood estimation (MLE), choosing CPT values that makes the observed dataset most likely. In a dataset with no missing variables, we can use the observed relative frequencies. 
 
 The following is used to esimate the conditional probability tables (CPTs):
 P(Xi = x | πi = u) = count(Xi = x AND πi = u) / count(πi = u)
 
 I also used 'pgmpy' to compute CPTs and inference. It is a Python library used for probabilistic models, calculating P(winner | E). See the [pgmpy BayesianNetwork documentation](https://pgmpy.org/models/bayesiannetwork.html?utm_source=chatgpt.com)
+
+### Assumptions
+- We are assuming that the joint distribution can be represented by a DAG. In other words, we assume that our data's distribution to factor as a product of conditional probabilities.
+- We assume that the rows of data from each county (observations) are independentally and identically distributed, and that this distribution is stable across all samples and reasonably representative of the population
+- We assume conditional independence between certain features are valid.
+- Local Markov assumption: each varaible depends only on its parents
+
+### Inference Procedure
+For each county, we treat the subset of features we chose above as the observed evidence. 
+
+### Evaluation Strategy
 
 ### Model Improvements
 Predicting election outcomes at a county-level is a intricate task that a model with only a handful of features will be able to fully emulate. Election outcomes depend on more than just census features (political history, religion, media, modern trends, local issues, etc.). 
@@ -71,4 +86,3 @@ We manually chose the features that would go into this model from the 40+ differ
 Like previously mentioned, many census variables measure similar ideas. Instead of manually getting rid of features we saw as redundant, we can actually test this be checking correlations or mutual information between candidate features. 
 
 We are using one Bayesian Network across multiple election years. We are assuming the same dependency structure across all years (2000-2020). However, the relationship between census features and county winners may not be constant throughout time. We could separate our model into different years. This would allow the structure and probabilities to adapt to each year’s political context.
-
