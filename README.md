@@ -164,7 +164,7 @@ There are many hyperparamaters/modeling choices to be considered
 - Feature subset: we looked into adding other features to improve model accuracy, however none of them added any significant improvements.
 - Discretization: we used 3 bins for each of the continuous variables. Adding extra bins seemed to discrete the predictive accuracy of our models, so we stuck with 3.
 - Training-testing split: 80/20 training and testing split is conventional for training models.
-- Network Structure: this is the parent-child relationships in the network. Using chi_square test from pgmpy, see the [pgmpy ci documentation](https://pgmpy.org/structure_estimator/pc.html?utm_source=chatgpt.com), we tested conditional indepdendence tests on our chosen features.
+- Network Structure: this is the parent-child relationships in the network. Using chi_square test from pgmpy, see the [pgmpy ci documentation](https://pgmpy.org/structure_estimator/pc.html?utm_source=chatgpt.com), we tested conditional independence tests on our chosen features.
 ```python
 alpha = .05
 
@@ -203,7 +203,7 @@ ci_results = pd.DataFrame(rows)
 - Linked below is the directed acyclic graph created:
 ![DAG](my_dag.png)
   
-- Parameter Estimation: In this project, we will be looking at two different wants to learn CPTs, MLE counts and Bayesian estimation.
+- Parameter Estimation: In this project, we will be looking at two different ways to learn CPTs, MLE counts and Bayesian estimation.
 
 ## Results and Conclusion 
 The two main quantitative measures we looked at were accuracy and logistic loss.
@@ -237,6 +237,18 @@ Why is this? Accuracy only looks at the final predicted class. However, the conf
 For example: if Model 1 had given a probability of .51 while Model 2 had given a probability of .99, these both would have been classified as a positive class (Republican). Model 2, however, is clearly more confident in its prediction. 
 Log loss punishes a model when it assigns low probabilities to the true label, and it punishes overconfidence in wrong answers.
 In short, the first model was likely making overconfident mistakes, which can happen when CPTs are learned from MLEs with sparse/limited data.
+
+Both models still fail on a significant portion of the data. This likely reflects the limitations we discussed above and how our model wasn't able to fully emulate the complexity of election outcomes. County-level voting is influenced by many factors not captured in our dataset.
+When trying out different number of bins for each features, we failed to get anything that outperformed the uniform 3 bins across all continuous features. However, there still may be a better way for variables to get binned, and this can be revisited in a future time.
+We mentioned above that we are trying to capture multiple election years into one network, simplifying the dependency strucuture across all years. We could fit separate models for different election years in the future.
+We can also look into different models such as gradient boosting or random forests to see if these perform better along numerous metrics. 
+
+Overall, Bayesian networks perform well by improving over the baseline, but still has clear limitations in its predictive accuracy. The demographic and socioeconomic variables in the dataset capture a useful predictive signal, but it doesn't tell the full story.
+
+Comparing to the Hidden Markov Model we deployed in the previous milestone, we see that both our Bayesian Networks do significantly better (67.07% vs. 57.1%). HMMs seem to be the wrong shape of model for this dataset. HMMs work better when your data is a true sequence over time with underlying hidden states that evolve from one step to the next. HMM assumes a present hidden state depends only on the previous, but county voting behavior in reality doesn't work like this. 
+
+### Best Model + Implications
+
 
 
 
