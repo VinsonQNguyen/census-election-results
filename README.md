@@ -70,19 +70,138 @@ I also used 'pgmpy' to compute CPTs and inference. It is a Python library used f
 - We are assuming that the joint distribution can be represented by a DAG. In other words, we assume that our data's distribution to factor as a product of conditional probabilities.
 - We assume that the rows of data from each county (observations) are independentally and identically distributed, and that this distribution is stable across all samples and reasonably representative of the population
 - We assume conditional independence between certain features are valid.
-- Local Markov assumption: each varaible depends only on its parents
+- Local Markov assumption: each variable depends only on its parents
 
 ### Inference Procedure
-For each county, we treat the subset of features we chose above as the observed evidence. 
+For each county, we treat the subset of features we chose above as the observed evidence. We will be using variable elimination to compute the posterior distribution of winner. Variable elimination is an inference algorithm for Bayesian networks that takes evidence, sums out variables that aren't relevant, and computes the resulting probability distribution. We define winner_states as the target variable, winner.
+```python
+inference = VariableElimination(model1)
+winner_states = model1.get_cpds(target).state_names[target]
+```
+There should be a negative and positive class for this. Since the winner states are 0.0 and 1.0, we will definite the positive class as 1.0, which is the "Republican" party, as defined in the Census data.
+
+We will then use the function below, predict_positive, to take each observation and based on the features, what is the likely outcome.
+```python
+def predict_positive(row, inference):
+    evidence = {p: row[p] for p in predictors}
+    q = inference.query([target], evidence = evidence)
+    states = q.state_names[target]
+    return float(q.values[states.index(positive_label)])
+```
 
 ### Evaluation Strategy
+We will use a held-out test set to test the classifcation accuracy. Variable Elimination was used to compute the posterior probability of the positive class for winner. We convert this posterior to a binary prediction using .5 as a threshold (>= .5, we predict 1.0/Republican, otherwise we preduct 0.0/Democrat). We compare these predicted labels to the ground truth labels and compute the accuracy (correctly classified county winners / total counties). We will also be looking at log loss, which looks at the accuracy of the predicted probabilities.
+
+```python
+test_eval = testing_data[[target] + predictors]
+test_eval["predict_pos"] = test_eval.apply(predict_positive, axis=1)
+test_eval["predicted_winner"] = (test_eval["predict_pos"] >= .50).astype(float)
+true = (test_eval["winner"] == positive_label).astype(int).to_numpy()
+predicted = test_eval["predicted_winner"].astype(int).to_numpy()
+
+accuracy = (true == predicted).mean()
+accuracy
+
+true = (test_eval["winner"] == positive_label).astype(int).to_numpy()
+predicted = test_eval["predict_pos"].to_numpy()
+ll = log_loss(true, predicted)
+ll
+```
 
 ### Model Improvements
 Predicting election outcomes at a county-level is a intricate task that a model with only a handful of features will be able to fully emulate. Election outcomes depend on more than just census features (political history, religion, media, modern trends, local issues, etc.). 
 
-Many of the variables were discretized for the purposes of the Bayesian Network. Although this process makes the model less computationally expensive and interpretable, it simplifies features such as income and age. We can do feature-specific bins, where we choose the number of bins separately for each feature. Previously, we chose a bin count of 3 for all features.
+Many of the variables were discretized for the purposes of the Bayesian Network. Although this process makes the model less computationally expensive and interpretable, it simplifies features such as income and age. Previously, we chose a bin count of 3 for all features. We can do feature-specific bins, where we choose the number of bins separately for each feature. 
 
 We manually chose the features that would go into this model from the 40+ different features from the original Kaggle dataset. We did this through domain knowledge and tried to pick features that would reduce redundancy. However, different feature and edge choices could lead to different conclusions. The final network is partly shaped by our own modeling decisions rather than all of the data. A better, more robust version of this project could be to compare many feature subsets to test the best features. 
 Like previously mentioned, many census variables measure similar ideas. Instead of manually getting rid of features we saw as redundant, we can actually test this be checking correlations or mutual information between candidate features. 
+Also, we are assuming that each variable depends only on its parents, or the local markov assumption. This can be overly restrictive at times and not capture the true relationship between certain features.
 
-We are using one Bayesian Network across multiple election years. We are assuming the same dependency structure across all years (2000-2020). However, the relationship between census features and county winners may not be constant throughout time. We could separate our model into different years. This would allow the structure and probabilities to adapt to each year’s political context.
+We are using one Bayesian Network across multiple election years. We are assuming the same dependency structure across all years (2000-2020). However, the relationship between Census features and county winners may not be constant throughout time. We could separate our model into different years. This would allow the structure and probabilities to adapt to each year’s political context.
+
+In this project, we will be conducting a more systematic approach to look at relevant features to improve on the intial accuracy
+
+**NOTE: I tried working on improving binning, but it seemed that using just 3 bins across all features resulted in the best predictive accuracy. I will talk more about this in the conclusion.**
+
+**NOTE: I also tried working on adding some more relevant features, but found that none showed any statistically significant improvement. I will talk more about this in the conclusion.**
+
+## Training and Implementation
+We use sklearn's train_test_split function to split the dataframe into training and testing data, with a testing size of 20%.
+```python
+training_data, testing_data = train_test_split(df1, test_size = .2, random_state = 50)
+```
+The feature "winner" is the feature we are trying to predict. The predictors is an array of features that we are using to predict "winner". 
+Predictors are converted to categorical (discrete) values that so CPTs can be calculated.
+I defined the model as a DiscreteBaysesianNetwork from pgmpy and then we "train" by fitting the training data to the model.
+
+```python
+edges = [(p, target) for p in predictors]
+model1 = DiscreteBayesianNetwork(edges)
+model1.fit(training_data[[target] + predictors], estimator = MaximumLikelihoodEstimator)
+inference1 = VariableElimination(model1)
+winner_states = model1.get_cpds(target).state_names[target]
+```
+
+We will also look at Bayesian parameter estimation in pgmpy instead of using MLE. We will see if accuracy and or log loss improves with this over MLE.
+The estimator adds a prior, which smooths learned CPTs to avoid overly extreme estimates. The prior_type, "BDeu", is the specific prior we are using, Bayesian Dirichlet. This spreads the prior mass uniformly across the states of the CPTs. Finally, equivalent_sample_size controls how strong the prior is. A larger alue means stronger smoothing, while a smaller value means the model stays closer to empirical counts. 
+See the [pgmpy Bayesian Estimator documentation](https://pgmpy.org/param_estimator/bayesian_est.html?utm_source=chatgpt.com)
+```python
+edges = [(p, target) for p in predictors]
+model2 = DiscreteBayesianNetwork(edges)
+model2.fit(
+    training_data,
+    estimator=BayesianEstimator,
+    prior_type="BDeu",
+    equivalent_sample_size=5
+)
+inference2 = VariableElimination(model2)
+winner_states = model2.get_cpds(target).state_names[target]
+```
+Inference is performed similarly with VariableElimination.
+
+### Hyperparameters
+There are many hyperparamaters/modeling choices to be considered
+- Feature subset: we looked into adding other features to improve model accuracy, however none of them added any significant improvements.
+- Discretization: we used 3 bins for each of the continuous variables. Adding extra bins seemed to discrete the predictive accuracy of our models, so we stuck with 3.
+- Training-testing split: 80/20 training and testing split is conventional for training models.
+- Network Structure: this is the parent-child relationships in the network. Using chi_square test from pgmpy, see the [pgmpy ci documentation](https://pgmpy.org/structure_estimator/pc.html?utm_source=chatgpt.com), we tested conditional indepdendence tests on our chosen features.
+```python
+alpha = .05
+
+vars_bn = ["year"] + cont_variables + ["winner"]
+df_ci = full_df[vars_bn].copy()
+
+# Make year/winner categorical
+df_ci["year"] = df_ci["year"].astype("category")
+df_ci["winner"] = df_ci["winner"].astype("category")
+
+rows = []
+cols = list(df_ci.columns)
+n = len(cols)
+
+for i in range(n):
+    X = cols[i]
+    for j in range(i + 1, n):
+        Y = cols[j]
+        stat, p, dof = chi_square(X, Y, Z=[], data=df_ci, boolean = False)
+        rows.append({
+            "X": X, "Y": Y, "Z": "",
+            "p_value": float(p),
+            "independent": bool(p > alpha)
+        })
+
+        if X != "year" and Y != "year":
+            stat, p, dof = chi_square(X, Y, Z=["year"], data=df_ci, boolean = False)
+            rows.append({
+                "X": X, "Y": Y, "Z": "year",
+                "p_value": float(p),
+                "independent": bool(p > alpha)
+            })
+ci_results = pd.DataFrame(rows)
+```
+- We found the following: year and ctz_stat_1_freq are marginally independent, inctot and avrg_age are conditionally independent given year, and avrg_age and educ_attain_3.0_freq are marginally independent. Using this information, we were able to create a DAG that was able to model these dependencies.
+- Linked below is the directed acyclic graph created:
+![DAG](my_dag.png)
+  
+- Parameter Estimation: In this project, we will be looking at two different wants to learn CPTs, MLE counts and Bayesian estimation.
+
