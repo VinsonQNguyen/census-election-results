@@ -22,21 +22,6 @@ In this project, we will be predicting winner (0 for democratic candidate winnin
 - empstat_1.0_freq: percentage of employed
   - counties with more unemployment/more economic instablility may lean towards one way or another
 
-These are the following direct edges:
-- year -> inctot
-- year -> educ_attain_3.0_freq
-- year -> empstat_1.0_freq
-- year -> avrg_age
-- year -> winner
-- educ_attain_3.0_freq -> empstat_1.0_freq
-- educ_attain_3.0_freq -> inctot
-- empstat_1.0_freq -> inctot
-- ctz_stat_1_freq -> winner
-- educ_attain_3.0_freq -> winner
-- empstat_1.0_freq -> winner
-- inctot -> winner
-- avrg_age -> winner
-
 ## Latent Variable
 The latent variable here is the county's underlying poltiical affiliation/leaning. There is no column in the Kaggle dataset that directly says how conservative or liberal a certain county is. Let's call this variable Z. Z helps explain how some of these features in our BN such as inctot, educ_attain_3.0_freq, and empstat_1.0_freq have consistent patterns when they are paired with winner. For example, a more democratic-leaning county will likely show higher educational attainment and a different citizen composition than a more Republican leaning one. In my BN, Z would act as a hidden node that directly influences most predictors, specifically educ_attain_3.0_Freq, inctot, empstat_1.0_freq, and ctz_stat_1_freq. We can infer Z probabilistically from the observed feature values.
 
